@@ -62,7 +62,7 @@ def get_tags(inventory: dict, machine: str) -> None:
         print(f"Unknown machine: {machine}", file=sys.stderr)
         sys.exit(1)
 
-    tags = []
+    tags = {}
 
     for key, value in inventory.items():
         if (
@@ -72,10 +72,11 @@ def get_tags(inventory: dict, machine: str) -> None:
         ):
             continue
 
-        tags.append(key)
+        sudo = "true" if value.get("sudo") else "false"
+        tags[key] = sudo
 
-    for tag in tags:
-        print(tag)
+    for key, value in tags.items():
+        print(value, key)
 
 
 def get_linked_tags(inventory: dict) -> None:
@@ -99,16 +100,20 @@ def get_paths(inventory: dict, machine: str, *tags: str) -> None:
                 print(f"Unknown tag: {tag}", file=sys.stderr)
                 sys.exit(1)
 
-            tag_paths.append([tag, inventory[tag]["paths"]])
+            sudo = "true" if inventory[tag].get("sudo") else "false"
 
-        for tag, paths in tag_paths:
-            print(tag, *paths)
+            tag_paths.append([sudo, tag, inventory[tag]["paths"]])
+
+        for sudo, tag, paths in tag_paths:
+            print(sudo, tag, *paths)
     else:
         for key, value in inventory.items():
             if "paths" not in value or machine not in value["machines"]:
                 continue
 
-            print(key, *value["paths"])
+            sudo = "true" if value.get("sudo") else "false"
+
+            print(sudo, key, *value["paths"])
 
 
 def get_links(inventory: dict, machine: str) -> None:
@@ -120,8 +125,9 @@ def get_links(inventory: dict, machine: str) -> None:
         if "links" not in value or machine not in value["machines"]:
             continue
 
+        sudo = "true" if value.get("sudo") else "false"
         for source, target in value["links"].items():
-            print(source, target)
+            print(sudo, source, target)
 
 
 def get_packages(inventory: dict, machine: str, package_manager: str) -> None:
