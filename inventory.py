@@ -62,15 +62,20 @@ def get_tags(inventory: dict, machine: str) -> None:
         print(f"Unknown machine: {machine}", file=sys.stderr)
         sys.exit(1)
 
+    tags = []
+
     for key, value in inventory.items():
         if (
             key == "machines"
-            or machine not in value.get("machines")
+            or machine not in value["machines"]
             or "paths" not in value
         ):
             continue
 
-        print(key)
+        tags.append(key)
+
+    for tag in tags:
+        print(tag)
 
 
 def get_linked_tags(inventory: dict) -> None:
